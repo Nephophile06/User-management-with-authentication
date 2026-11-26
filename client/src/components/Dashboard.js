@@ -57,7 +57,7 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-container">
-      <Container fluid>
+      <Container>
         {/* Header */}
         <Row className="mb-4">
           <Col>

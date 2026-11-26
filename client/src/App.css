@@ -5,9 +5,13 @@ body {
 }
 
 .dashboard-container {
-  padding: 20px;
+  padding: 30px 20px;
   background-color: #f8f9fa;
   min-height: 100vh;
+}
+
+.dashboard-container .container {
+  max-width: 1200px;
 }
 
 .dashboard-header {

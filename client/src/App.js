@@ -39,15 +39,16 @@ const App = () => {
 
           {/* Toast notifications */}
           <ToastContainer
-            position="top-right"
-            autoClose={3000}
+            position="top-center"
+            autoClose={2500}
             hideProgressBar={false}
-            newestOnTop={false}
+            newestOnTop={true}
             closeOnClick
             rtl={false}
             pauseOnFocusLoss
             draggable
             pauseOnHover
+            limit={3}
           />
         </div>
       </Router>
