@@ -39,7 +39,7 @@ const App = () => {
 
           {/* Toast notifications */}
           <ToastContainer
-            position="top-center"
+            position="bottom-center"
             autoClose={2500}
             hideProgressBar={false}
             newestOnTop={true}
