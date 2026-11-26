@@ -1,12 +1,4 @@
-const { Pool } = require('pg');
-require('dotenv').config();
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
-});
+const { pool } = require('./database');
 
 console.log('DATABASE-LEVEL UNIQUE CONSTRAINT DEMONSTRATION (PostgreSQL)\n');
 console.log('This demonstrates that the unique constraint is enforced at the DATABASE level, not application level.\n');

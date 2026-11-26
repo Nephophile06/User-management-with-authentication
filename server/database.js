@@ -1,12 +1,29 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
-});
+let poolConfig;
+
+if (process.env.DATABASE_URL) {
+  const isLocalhost = 
+    process.env.DATABASE_URL.includes('localhost') || 
+    process.env.DATABASE_URL.includes('127.0.0.1');
+
+  poolConfig = {
+    connectionString: process.env.DATABASE_URL,
+    ssl: isLocalhost ? false : { rejectUnauthorized: false }
+  };
+} else {
+  poolConfig = {
+    user: process.env.DB_USER || 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    database: process.env.DB_NAME || 'postgres',
+    password: process.env.DB_PASSWORD || '',
+    port: parseInt(process.env.DB_PORT || '5432', 10),
+    ssl: false
+  };
+}
+
+const pool = new Pool(poolConfig);
 
 const initializeDatabase = async () => {
   try {

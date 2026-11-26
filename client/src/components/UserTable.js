@@ -106,7 +106,7 @@ const UserTable = ({ users, onUsersUpdate }) => {
         
         <OverlayTrigger
           placement="top"
-          overlay={<Tooltip>Unblock Users</Tooltip>}
+          overlay={<Tooltip id="tooltip-unblock">Unblock Users</Tooltip>}
         >
           <Button 
             variant="success" 
@@ -120,7 +120,7 @@ const UserTable = ({ users, onUsersUpdate }) => {
         
         <OverlayTrigger
           placement="top"
-          overlay={<Tooltip>Delete Users</Tooltip>}
+          overlay={<Tooltip id="tooltip-delete">Delete Users</Tooltip>}
         >
           <Button 
             variant="danger" 

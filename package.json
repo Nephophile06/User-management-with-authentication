@@ -11,10 +11,16 @@
     "install-all": "npm install && cd server && npm install && cd ../client && npm install",
     "setup": "npm run install-all && echo 'Setup complete! Run npm run dev to start the application'"
   },
-  "keywords": ["user-management", "authentication", "react", "express", "javascript"],
+  "keywords": [
+    "user-management",
+    "authentication",
+    "react",
+    "express",
+    "javascript"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
     "concurrently": "^8.2.2"
   }
-} 
+}

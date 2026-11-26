@@ -14,10 +14,14 @@ router.post('/register', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      return res.status(400).json({ 
+        message: errors.array()[0].msg,
+        errors: errors.array() 
+      });
     }
 
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
+    const email = req.body.email ? req.body.email.toLowerCase().trim() : '';
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -49,7 +53,7 @@ router.post('/register', [
   } catch (error) {
     console.error('Registration error:', error);
     
-    if (error.message && error.message.includes('duplicate key value violates unique constraint')) {
+    if (error.code === '23505' || (error.message && error.message.includes('duplicate key value violates unique constraint'))) {
       return res.status(400).json({ message: 'Email already exists' });
     }
     
@@ -64,10 +68,14 @@ router.post('/login', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      return res.status(400).json({ 
+        message: errors.array()[0].msg,
+        errors: errors.array() 
+      });
     }
 
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = req.body.email ? req.body.email.toLowerCase().trim() : '';
 
     const result = await pool.query(
       'SELECT * FROM users WHERE email = $1',

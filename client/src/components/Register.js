@@ -38,8 +38,9 @@ const Register = () => {
       
     } catch (error) {
       console.error('Registration error:', error);
-      setError(error.response?.data?.message || 'Registration failed');
-      toast.error(error.response?.data?.message || 'Registration failed');
+      const errorMsg = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Registration failed';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
