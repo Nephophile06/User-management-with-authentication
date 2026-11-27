@@ -37,7 +37,12 @@ const Login = () => {
       
     } catch (error) {
       console.error('Login error:', error);
-      const errorMsg = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Login failed';
+      let errorMsg = 'Login failed';
+      if (!error.response) {
+        errorMsg = 'Cannot connect to server. Please make sure the backend server (port 5000) is running.';
+      } else {
+        errorMsg = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Invalid email or password';
+      }
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {

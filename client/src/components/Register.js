@@ -38,7 +38,12 @@ const Register = () => {
       
     } catch (error) {
       console.error('Registration error:', error);
-      const errorMsg = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Registration failed';
+      let errorMsg = 'Registration failed';
+      if (!error.response) {
+        errorMsg = 'Cannot connect to server. Please make sure the backend server (port 5000) is running.';
+      } else {
+        errorMsg = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Registration failed';
+      }
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {

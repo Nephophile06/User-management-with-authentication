@@ -20,7 +20,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 || error.response?.status === 403) {
+    const isAuthRoute = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register');
+    if (!isAuthRoute && (error.response?.status === 401 || error.response?.status === 403)) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
@@ -59,6 +60,16 @@ export const usersAPI = {
 
   deleteUsers: async (userIds) => {
     const response = await api.delete('/users/delete', { data: { userIds } });
+    return response.data;
+  },
+
+  updateProfile: async (name) => {
+    const response = await api.patch('/users/profile', { name });
+    return response.data;
+  },
+
+  changePassword: async (currentPassword, newPassword) => {
+    const response = await api.patch('/users/change-password', { currentPassword, newPassword });
     return response.data;
   }
 };

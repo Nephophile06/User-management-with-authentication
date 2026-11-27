@@ -1,6 +1,6 @@
 # User Management with Authentication
 
-A secure, full-stack **User Management Application** featuring user registration, JWT-based authentication, and administrative batch user controls (block, unblock, and delete). Built with **React** (frontend) and **Node.js/Express** (backend), backed by a **PostgreSQL** database.
+A secure, full-stack **User Management Application** featuring user registration, JWT-based authentication, administrative batch user controls (block, unblock, and delete), profile & security management, and comprehensive UX enhancements. Built with **React** (frontend) and **Node.js/Express** (backend), backed by a **PostgreSQL** database.
 
 ---
 
@@ -10,21 +10,33 @@ A secure, full-stack **User Management Application** featuring user registration
 - **User Registration & Login:** Form validation with `express-validator` and password hashing with `bcryptjs` (salt rounds = 10).
 - **JWT-Based Session Handling:** Signed JSON Web Tokens with a 24-hour expiration window.
 - **Route Protection:** Frontend `<PrivateRoute>` component ensures unauthorized users cannot access `/dashboard`.
+- **Rate Limiting & Brute-Force Protection:** Powered by `express-rate-limit`:
+  - **Login:** Max 10 attempts per 15 minutes per IP.
+  - **Registration:** Max 10 account creations per 15 minutes per IP.
+  - **Password Change:** Max 5 attempts per 15 minutes per IP.
 - **Database-Level Integrity:** Enforces unique email constraints directly in PostgreSQL (error code `23505`), preventing duplicate registrations at the database level.
+- **Case-Insensitive Email Normalization:** Trims whitespace and converts emails to lowercase during registration and authentication.
 
 ### 👥 User Management & Administration
-- **User Dashboard Table:** View all registered users with their Name, Email, Status (`active` / `blocked`), Last Login timestamp, and Registration Time.
-- **Smart Sorting:** Automatically sorts users by the most recent login first (`ORDER BY last_login DESC NULLS LAST, registration_time ASC`).
-- **Batch Selection:** Global "Select All" checkbox and individual checkboxes to perform bulk actions on multiple users simultaneously.
-- **Batch Actions:**
-  - **Block Users:** Sets status to `blocked` for selected accounts.
-  - **Unblock Users:** Restores status to `active` for selected accounts.
-  - **Delete Users:** Permanently removes selected accounts from the database (with client-side confirmation prompt).
+- **Live User Dashboard:** Displays registered users with Name, Email, Status (`active` / `blocked`), Last Login timestamp, and Registration Time.
+- **Real-Time Search & Status Filtering:** Instant search by name or email, accompanied by status filtering (`All Status`, `Active Only`, `Blocked Only`).
+- **Responsive Pagination:** Clean page navigation (Prev, Next, Page numbers) with customizable page sizes (5, 10, or 20 users per page) and dynamic user counters.
+- **Smart Action Buttons (Context-Aware States):**
+  - **Block Button:** Automatically deactivates (disables) when all selected users are already blocked, with helpful hover tooltips.
+  - **Unblock Button:** Automatically deactivates (disables) when all selected users are already active.
+  - **Delete Button:** Enables whenever any user is selected.
+- **Self-Action Guard (Accidental Lockout Prevention):**
+  - Displays a prominent `You` badge next to the currently authenticated user's name in the table.
+  - Triggers dedicated warning modals if the user selects their own account for blocking or deletion, warning them of immediate session termination.
+- **Custom Confirmation Modals:** Replaced standard browser alerts with modern, responsive React-Bootstrap modals for account deletion and self-action warnings.
 - **Active Session Invalidation (Immediate Block Enforcement):**
   - Blocked users cannot log in (`403 Account is blocked`).
   - If a user is blocked while logged in, the auth middleware rejects subsequent API calls (`403 User account is blocked`).
   - Axios response interceptors immediately wipe local tokens and redirect blocked or expired users back to the login page.
-- **Real-Time UI Feedback:** Responsive notifications powered by `react-toastify`.
+- **Smart Profile & Security Modal:**
+  - **Edit Profile:** Update full name with duplicate-change detection (save button is disabled unless a genuine change is typed).
+  - **Change Password:** In-app password updates with current password verification, minimum length requirements, and mismatch detection.
+- **Real-Time UI Feedback:** Non-intrusive notifications positioned in the bottom-right corner powered by `react-toastify`.
 
 ---
 
@@ -32,8 +44,8 @@ A secure, full-stack **User Management Application** featuring user registration
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 18, React Router v6, React-Bootstrap, Bootstrap 5, Axios, React-Toastify |
-| **Backend** | Node.js, Express.js, PostgreSQL (`pg` pool), JSON Web Token (`jsonwebtoken`), Bcrypt (`bcryptjs`), `express-validator`, `dotenv`, `cors` |
+| **Frontend** | React 18, React Router v6, React-Bootstrap, Bootstrap 5, Bootstrap Icons, Axios, React-Toastify |
+| **Backend** | Node.js, Express.js, PostgreSQL (`pg` pool), JSON Web Token (`jsonwebtoken`), Bcrypt (`bcryptjs`), `express-validator`, `express-rate-limit`, `dotenv`, `cors` |
 | **Dev Tools** | `concurrently`, `nodemon` |
 
 ---
@@ -44,19 +56,19 @@ A secure, full-stack **User Management Application** featuring user registration
 .
 ├── client/                               # React frontend
 │   ├── public/
-│   │   └── index.html                    # Root HTML file
+│   │   └── index.html                    # Root HTML file with Bootstrap Icons CDN
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Dashboard.js              # Main dashboard view with header & controls
-│   │   │   ├── Login.js                  # Login form component
+│   │   │   ├── Dashboard.js              # Main dashboard view with header, controls & profile modal
+│   │   │   ├── Login.js                  # Login form component with error handling
 │   │   │   ├── PrivateRoute.js           # Route protection guard
 │   │   │   ├── Register.js               # Registration form component
-│   │   │   └── UserTable.js              # Table view with multi-select & batch actions
+│   │   │   └── UserTable.js              # Table view with search, filter, pagination, modals & bulk actions
 │   │   ├── contexts/
 │   │   │   └── AuthContext.js            # Global authentication state (Context API)
 │   │   ├── services/
 │   │   │   └── api.js                    # Axios instance, interceptors & API helpers
-│   │   ├── App.css                       # Application styling
+│   │   ├── App.css                       # Application styling & spacious layouts
 │   │   ├── App.js                        # App routing & toast container configuration
 │   │   └── index.js                      # React application entry point
 │   └── package.json                      # Client dependencies & scripts
@@ -65,9 +77,9 @@ A secure, full-stack **User Management Application** featuring user registration
 │   ├── middleware/
 │   │   └── auth.js                       # JWT authentication & blocked status middleware
 │   ├── routes/
-│   │   ├── auth.js                       # Auth endpoints (/register, /login)
-│   │   └── users.js                      # User endpoints (get, block, unblock, delete)
-│   ├── database.js                       # PostgreSQL connection pool & schema migration
+│   │   ├── auth.js                       # Auth endpoints (/register, /login) with rate limiting
+│   │   └── users.js                      # User endpoints (get, block, unblock, delete, profile, change-password)
+│   ├── database.js                       # PostgreSQL connection pool with auto SSL & local fallback
 │   ├── demo-unique-constraint.js         # Script testing database-level unique constraints
 │   ├── env.example                       # Example environment variables template
 │   ├── index.js                          # Express server entry point
@@ -82,18 +94,20 @@ A secure, full-stack **User Management Application** featuring user registration
 ## 🔌 API Endpoints
 
 ### Authentication (`/api/auth`)
-| Method | Endpoint | Protected | Description | Request Body |
-| :--- | :--- | :---: | :--- | :--- |
-| `POST` | `/api/auth/register` | No | Registers a new user | `{ "name": "...", "email": "...", "password": "..." }` |
-| `POST` | `/api/auth/login` | No | Authenticates user & returns JWT | `{ "email": "...", "password": "..." }` |
+| Method | Endpoint | Protected | Rate Limit | Description | Request Body |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `POST` | `/api/auth/register` | No | 10 / 15m | Registers a new user | `{ "name": "...", "email": "...", "password": "..." }` |
+| `POST` | `/api/auth/login` | No | 10 / 15m | Authenticates user & returns JWT | `{ "email": "...", "password": "..." }` |
 
-### User Management (`/api/users`)
-| Method | Endpoint | Protected | Description | Request Body |
-| :--- | :--- | :---: | :--- | :--- |
-| `GET` | `/api/users` | **Yes** | Fetches all users (sorted by recent login) | *None* |
-| `PATCH` | `/api/users/block` | **Yes** | Sets status of selected users to `blocked` | `{ "userIds": [1, 2, ...] }` |
-| `PATCH` | `/api/users/unblock` | **Yes** | Sets status of selected users to `active` | `{ "userIds": [1, 2, ...] }` |
-| `DELETE` | `/api/users/delete` | **Yes** | Permanently deletes selected users | `{ "userIds": [1, 2, ...] }` |
+### User Management & Profile (`/api/users`)
+| Method | Endpoint | Protected | Rate Limit | Description | Request Body |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `GET` | `/api/users` | **Yes** | Standard | Fetches all users (sorted by recent login) | *None* |
+| `PATCH` | `/api/users/block` | **Yes** | Standard | Sets status of selected users to `blocked` | `{ "userIds": [1, 2, ...] }` |
+| `PATCH` | `/api/users/unblock` | **Yes** | Standard | Sets status of selected users to `active` | `{ "userIds": [1, 2, ...] }` |
+| `DELETE` | `/api/users/delete` | **Yes** | Standard | Permanently deletes selected users | `{ "userIds": [1, 2, ...] }` |
+| `PATCH` | `/api/users/profile` | **Yes** | Standard | Updates current user's full name | `{ "name": "New Name" }` |
+| `PATCH` | `/api/users/change-password` | **Yes** | 5 / 15m | Verifies current and sets new password | `{ "currentPassword": "...", "newPassword": "..." }` |
 
 ### System (`/api`)
 | Method | Endpoint | Protected | Description |
@@ -123,8 +137,6 @@ cd User-management-with-authentication
 npm run install-all
 ```
 
-*(Alternatively, run `npm install` inside root, `server/`, and `client/` individually).*
-
 ---
 
 ### 2️⃣ Configure Environment Variables
@@ -135,11 +147,11 @@ Create a `.env` file in the `server` directory:
 cp server/env.example server/.env
 ```
 
-Open `server/.env` and configure the following variables:
+Open `server/.env` and configure your database and JWT secret:
 
 ```env
-# PostgreSQL connection string (supports hosted DBs like Neon/Supabase/Render)
-DATABASE_URL=postgresql://username:password@localhost:5432/user_management_db
+# PostgreSQL connection string (supports local Postgres or cloud DBs like Neon/Supabase/Render)
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/user_management_db
 
 # Secret key used for signing JWTs
 JWT_SECRET=your_super_secret_jwt_key_here
@@ -149,12 +161,7 @@ PORT=5000
 ```
 
 > [!NOTE]
-> `server/database.js` connects using `DATABASE_URL` with SSL enabled (`ssl: { rejectUnauthorized: false }`). If you are running a local PostgreSQL instance without SSL, adjust the pool options in `server/database.js` accordingly.
-
-Optional frontend configuration (`client/.env`):
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-```
+> `server/database.js` automatically detects whether you are using a local instance (`localhost` / `127.0.0.1`) without SSL, or a cloud-hosted PostgreSQL with SSL enabled.
 
 ---
 
